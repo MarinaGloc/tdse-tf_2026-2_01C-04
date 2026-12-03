@@ -2,16 +2,16 @@
 
 Todas las masas (`GND`) deben estar unidas. Las entradas del STM32F103RB admiten como máximo **3,3 V**: no conecte una salida analógica de 5 V directamente a PA0 o PA1.
 
-## Juego de cuatro canales
+## Juego secuencial (hasta tres pasos)
 
 | Canal | Pulsador | LED |
 |---|---|---|
 | 1 | PC0 | PC4 |
 | 2 | PC1 | PC5 |
 | 3 | PC2 | PC6 |
-| 4 | PC3 | PC7 |
+| 4 (reservado) | PC3 | PC7 |
 
-- Cada pulsador se conecta entre su pin PC0–PC3 y GND. El firmware activa el pull-up interno; no hace falta una resistencia externa.
+- Para el juego actual conectar los canales 1–3. Cada pulsador va entre PC0–PC2 y GND. El firmware activa el pull-up interno; no hace falta una resistencia externa.
 - Cada LED individual se conecta: pin PC4–PC7 → resistencia de 220–330 Ω → ánodo del LED; cátodo → GND.
 
 ## LED RGB que simula el servomotor
@@ -42,11 +42,29 @@ Usar la salida analógica `AO`, no la salida digital `DO`. Si un módulo sólo f
 
 Los valores iniciales de calibración están en `Core/Src/app.c`: nivel 500–3500 cuentas y humedad 3500–500 cuentas. Deben ajustarse midiendo cada sensor en sus condiciones seca/vacía y húmeda/llena.
 
+## Bluetooth HM-10
+
+| HM-10 | STM32 Nucleo-F103RB |
+|---|---|
+| VCC | 3,3 V |
+| GND | GND común |
+| TXD | PA3 / USART2_RX |
+| RXD | PA2 / USART2_TX |
+
+TX y RX se conectan cruzados. El firmware usa **9600 baud, 8 bits, sin paridad y 1 bit de parada**. No conectar señales UART de 5 V al STM32. La Flash usada para la configuración es interna: el módulo de memoria I2C/SPI no se conecta.
+
+Comandos terminados en salto de línea: `GET CONFIG`, `SET TIMEOUT 30000`, `SET DIFFICULTY 2`, `SET LIMIT 5`, `SAVE` y `GET STATS`.
+
+## Funcionamiento del juego
+
+La dificultad define la longitud de la secuencia: uno, dos o tres LEDs. Cada LED permanece encendido 500 ms y hay 250 ms entre pasos. Después se deben presionar los botones en el mismo orden. El tiempo límite vuelve a empezar después de cada botón correcto.
+
 ## Prueba rápida
 
-1. Encender la placa; cada dos segundos se inicia automáticamente un desafío y parpadea uno de los cuatro LEDs.
-2. Presionar el botón correspondiente antes de 30 segundos. Una respuesta correcta inicia durante un segundo la animación roja del RGB.
+1. Encender la placa; cada dos segundos se inicia automáticamente una secuencia de LEDs.
+2. Presionar los botones en el orden mostrado. Una respuesta correcta completa inicia durante un segundo la animación roja del RGB.
 3. Presionar B1 para simular una entrega programada.
 4. Después de cinco entregas dentro de una hora, el RGB queda rojo fijo y las solicitudes siguientes se rechazan.
 5. Variar cada entrada analógica entre GND y 3,3 V para comprobar lecturas entre 0 y 4095 antes de conectar sensores reales.
+6. En Android, buscar el HM-10, conectar, leer la configuración y actualizar las estadísticas.
 

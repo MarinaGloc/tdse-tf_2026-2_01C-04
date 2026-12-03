@@ -8,6 +8,7 @@ add_executable(firmware_tests
   ../TP_Dispenser_Mascotas/Core/Src/sensors.c
   ../TP_Dispenser_Mascotas/Core/Src/game.c)
 target_sources(firmware_tests PRIVATE ../TP_Dispenser_Mascotas/Core/Src/button_filter.c)
+target_sources(firmware_tests PRIVATE ../TP_Dispenser_Mascotas/Core/Src/settings.c ../TP_Dispenser_Mascotas/Core/Src/settings_store.c ../TP_Dispenser_Mascotas/Core/Src/protocol.c)
 target_include_directories(firmware_tests PRIVATE ../TP_Dispenser_Mascotas/Core/Inc)
 target_compile_features(firmware_tests PRIVATE c_std_11)
 if(MSVC)

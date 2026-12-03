@@ -3,6 +3,9 @@
 #include "game.h"
 #include "sensors.h"
 #include "button_filter.h"
+#include "bluetooth_uart.h"
+#include "protocol.h"
+#include "settings_flash.h"
 
 #define BUTTON_DEBOUNCE_MS 20u
 #define CHALLENGE_INTERVAL_MS 2000u
@@ -11,6 +14,7 @@
 static game_t game;
 static dispenser_t dispenser;
 static sensor_readings_t readings;
+static settings_t settings;
 static uint32_t last_challenge_ms;
 static uint32_t last_sensor_ms;
 static button_filter_t button_filters[GAME_CHANNEL_COUNT];
@@ -20,6 +24,24 @@ static uint8_t adc_channel;
 static uint32_t adc_started_ms;
 static const uint16_t button_pins[GAME_CHANNEL_COUNT] = {GAME_BUTTON_1_Pin, GAME_BUTTON_2_Pin, GAME_BUTTON_3_Pin, GAME_BUTTON_4_Pin};
 static const uint16_t led_pins[GAME_CHANNEL_COUNT] = {GAME_LED_1_Pin, GAME_LED_2_Pin, GAME_LED_3_Pin, GAME_LED_4_Pin};
+
+static bool save_settings(const settings_t *value, void *context)
+{
+    (void)context;
+    return settings_flash_save(value);
+}
+
+static void bluetooth_update(void)
+{
+    char command[80]; char response[100];
+    if (bluetooth_uart_poll_line(command,sizeof command)) {
+        protocol_stats_t stats={game_hits(&game),game_errors(&game),dispenser_delivered(&dispenser),dispenser_rejected(&dispenser)};
+        (void)protocol_execute(command,&settings,stats,save_settings,0,response,sizeof response);
+        game_set_timeout(&game,settings.response_timeout_ms);
+        dispenser.config.max_portions=settings.reward_limit;
+        (void)bluetooth_uart_send_line(response);
+    }
+}
 
 static void adc_update(uint32_t now_ms)
 {
@@ -44,8 +66,9 @@ static void adc_update(uint32_t now_ms)
 
 void app_init(void)
 {
-    (void)game_init(&game, (game_config_t){30000u, 250u});
-    (void)dispenser_init(&dispenser, (dispenser_config_t){5u, 3600000u, 1000u}, HAL_GetTick());
+    if (!settings_flash_load(&settings)) settings_defaults(&settings);
+    (void)game_init(&game, (game_config_t){settings.response_timeout_ms});
+    (void)dispenser_init(&dispenser, (dispenser_config_t){settings.reward_limit, 3600000u, 1000u}, HAL_GetTick());
     uint32_t now_ms = HAL_GetTick();
     for (uint8_t i = 0u; i < GAME_CHANNEL_COUNT; ++i) {
         button_filter_init(&button_filters[i], HAL_GPIO_ReadPin(GPIOC, button_pins[i]) == GPIO_PIN_RESET, now_ms);
@@ -55,14 +78,17 @@ void app_init(void)
 
 void app_update(uint32_t now_ms)
 {
+    uint8_t sequence[GAME_MAX_SEQUENCE];
     uint8_t pressed = GAME_NO_BUTTON;
+    bluetooth_update();
     for (uint8_t i = 0u; i < GAME_CHANNEL_COUNT; ++i) {
         bool raw = HAL_GPIO_ReadPin(GPIOC, button_pins[i]) == GPIO_PIN_RESET;
         if (button_filter_update(&button_filters[i], raw, now_ms)) pressed = i;
     }
 
     if (!game_active(&game) && ((uint32_t)(now_ms - last_challenge_ms) >= CHALLENGE_INTERVAL_MS)) {
-        (void)game_start(&game, (uint8_t)((now_ms / CHALLENGE_INTERVAL_MS) % GAME_CHANNEL_COUNT), now_ms);
+        for (uint8_t i=0u;i<settings.difficulty;i++) sequence[i]=(uint8_t)(((now_ms>>(i*3u))+(uint32_t)(i*5u))%3u);
+        (void)game_start_sequence(&game,sequence,settings.difficulty,now_ms);
         last_challenge_ms = now_ms;
     }
     if (game_update(&game, pressed, now_ms) == GAME_REWARD) (void)dispenser_request(&dispenser, now_ms);
@@ -72,7 +98,7 @@ void app_update(uint32_t now_ms)
     dispenser_update(&dispenser, now_ms);
 
     for (uint8_t i = 0u; i < GAME_CHANNEL_COUNT; ++i) {
-        GPIO_PinState on = (game_active(&game) && game_target(&game) == i && game_led_on(&game, now_ms)) ? GPIO_PIN_SET : GPIO_PIN_RESET;
+        GPIO_PinState on = game_presented_channel(&game,now_ms)==i ? GPIO_PIN_SET : GPIO_PIN_RESET;
         HAL_GPIO_WritePin(GPIOC, led_pins[i], on);
     }
 
