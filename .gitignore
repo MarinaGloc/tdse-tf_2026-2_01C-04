@@ -1,0 +1,13 @@
+.metadata/
+.superpowers/
+build-tests/
+.cubeide-workspace/
+.cubeide-config/
+TP_Dispenser_Mascotas/Debug/
+TP_Dispenser_Mascotas/Release/
+*.o
+*.d
+*.elf
+*.map
+*.list
+

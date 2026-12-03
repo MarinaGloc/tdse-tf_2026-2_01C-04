@@ -42,6 +42,8 @@ Este informe presenta el avance del Trabajo Final de acuerdo con la propuesta se
 | 3.1 | El sistema medirá el nivel de alimento disponible en el depósito mediante un sensor analógico. | 🟡 |
 | 3.2 | El sistema medirá la humedad del alimento para indicar si se encuentra en buen estado. | 🟡 |
 
+> Actualización de firmware: los requisitos 2.1, 2.2, 3.1 y 3.2 cuentan con implementación de software en `TP_Dispenser_Mascotas`. El servomotor se simula mediante un LED RGB y las entradas PA0/PA1 quedan preparadas para sensores analógicos. Se mantienen en validación (🟡) hasta realizar las pruebas sobre el prototipo físico.
+
 #### **Comunicación Bluetooth**
 
 | Req ID | Descripción | Estado |
