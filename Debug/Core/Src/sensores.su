@@ -1,0 +1,6 @@
+../Core/Src/sensores.c:16:10:leer_canal_adc	32	static
+../Core/Src/sensores.c:35:6:sensores_init	16	static
+../Core/Src/sensores.c:43:6:sensores_update	16	static
+../Core/Src/sensores.c:64:9:sensores_nivel_comida	4	static
+../Core/Src/sensores.c:70:9:sensores_humedad	4	static
+../Core/Src/sensores.c:76:6:sensores_alimento_en_buen_estado	4	static

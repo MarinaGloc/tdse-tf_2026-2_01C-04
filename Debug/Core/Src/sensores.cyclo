@@ -1,0 +1,6 @@
+../Core/Src/sensores.c:16:10:leer_canal_adc	1
+../Core/Src/sensores.c:35:6:sensores_init	1
+../Core/Src/sensores.c:43:6:sensores_update	3
+../Core/Src/sensores.c:64:9:sensores_nivel_comida	1
+../Core/Src/sensores.c:70:9:sensores_humedad	1
+../Core/Src/sensores.c:76:6:sensores_alimento_en_buen_estado	1

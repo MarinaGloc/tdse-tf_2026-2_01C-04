@@ -1,0 +1,4 @@
+../Core/Src/led.c:55:6:led_init	2
+../Core/Src/led.c:69:10:led_aciertos	1
+../Core/Src/led.c:75:10:led_errores	1
+../Core/Src/led.c:81:6:led_update	14

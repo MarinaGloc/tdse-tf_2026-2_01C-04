@@ -1,0 +1,3 @@
+../Core/Src/servo.c:29:6:servo_init	4
+../Core/Src/servo.c:45:6:servo_dispensar	6
+../Core/Src/servo.c:64:6:servo_update	8
