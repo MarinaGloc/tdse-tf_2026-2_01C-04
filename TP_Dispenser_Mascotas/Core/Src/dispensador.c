@@ -1,0 +1,63 @@
+#include "dispensador.h"
+
+static bool transcurrio(uint32_t ahora, uint32_t desde, uint32_t duracion)
+{
+    return (uint32_t)(ahora - desde) >= duracion;
+}
+
+bool dispensador_inicializar(dispensador_t *dispensador, configuracion_dispensador_t configuracion, uint32_t ahora_ms)
+{
+    if ((dispensador == 0) || (configuracion.maximo_porciones == 0u) ||
+        (configuracion.ventana_ms == 0u) || (configuracion.entrega_ms == 0u)) return false;
+    *dispensador = (dispensador_t){0};
+    dispensador->configuracion = configuracion;
+    dispensador->estado = DISPENSADOR_DISPONIBLE;
+    dispensador->inicio_ventana_ms = ahora_ms;
+    return true;
+}
+
+void dispensador_actualizar(dispensador_t *dispensador, uint32_t ahora_ms)
+{
+    if (transcurrio(ahora_ms, dispensador->inicio_ventana_ms, dispensador->configuracion.ventana_ms)) {
+        dispensador->inicio_ventana_ms = ahora_ms;
+        dispensador->porciones_en_ventana = 0u;
+        if (dispensador->estado == DISPENSADOR_BLOQUEADO) dispensador->estado = DISPENSADOR_DISPONIBLE;
+    }
+    if ((dispensador->estado == DISPENSADOR_ENTREGANDO) &&
+        transcurrio(ahora_ms, dispensador->inicio_entrega_ms, dispensador->configuracion.entrega_ms)) {
+        dispensador->estado = dispensador->porciones_en_ventana >= dispensador->configuracion.maximo_porciones
+                                ? DISPENSADOR_BLOQUEADO : DISPENSADOR_DISPONIBLE;
+    }
+}
+
+void dispensador_establecer_limite(dispensador_t *dispensador, uint16_t maximo_porciones)
+{
+    if ((dispensador == 0) || (maximo_porciones == 0u)) return;
+    dispensador->configuracion.maximo_porciones = maximo_porciones;
+    if (dispensador->estado == DISPENSADOR_ENTREGANDO) return;
+    dispensador->estado = dispensador->porciones_en_ventana >= maximo_porciones
+                           ? DISPENSADOR_BLOQUEADO : DISPENSADOR_DISPONIBLE;
+}
+
+bool dispensador_solicitar(dispensador_t *dispensador, uint32_t ahora_ms)
+{
+    dispensador_actualizar(dispensador, ahora_ms);
+    if (dispensador->estado != DISPENSADOR_DISPONIBLE) {
+        dispensador->rechazadas++;
+        return false;
+    }
+    if (dispensador->porciones_en_ventana >= dispensador->configuracion.maximo_porciones) {
+        dispensador->rechazadas++;
+        dispensador->estado = DISPENSADOR_BLOQUEADO;
+        return false;
+    }
+    dispensador->porciones_en_ventana++;
+    dispensador->entregadas++;
+    dispensador->inicio_entrega_ms = ahora_ms;
+    dispensador->estado = DISPENSADOR_ENTREGANDO;
+    return true;
+}
+
+estado_dispensador_t dispensador_estado(const dispensador_t *dispensador) { return dispensador->estado; }
+uint32_t dispensador_entregadas(const dispensador_t *dispensador) { return dispensador->entregadas; }
+uint32_t dispensador_rechazadas(const dispensador_t *dispensador) { return dispensador->rechazadas; }
