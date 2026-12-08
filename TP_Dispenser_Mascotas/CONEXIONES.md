@@ -27,7 +27,7 @@ La configuración inicial supone un módulo **común cátodo**:
 
 Si el módulo no incorpora resistencias, colocar una resistencia de 220–330 Ω en serie con cada canal. Verde fijo indica disponibilidad, rojo animado indica una entrega y rojo fijo indica que se alcanzó el límite. El canal azul queda reservado.
 
-Si el módulo es común ánodo, su común va a 3,3 V y se debe invertir la polaridad de las tres salidas en `Core/Src/aplicacion.c`.
+Si el módulo es común ánodo, su común va a 3,3 V y se debe invertir la polaridad de las tres salidas en `Core/Src/app.c`.
 
 ## Sensores analógicos
 
@@ -40,7 +40,7 @@ Si el módulo es común ánodo, su común va a 3,3 V y se debe invertir la polar
 
 Usar la salida analógica `AO`, no la salida digital `DO`. Si un módulo sólo funciona a 5 V, comprobar con multímetro su tensión de salida y añadir un divisor resistivo para que nunca supere 3,3 V.
 
-Los valores iniciales de calibración están en `Core/Src/aplicacion.c`: nivel 500–3500 cuentas y humedad 3500–500 cuentas. Deben ajustarse midiendo cada sensor en sus condiciones seca/vacía y húmeda/llena.
+Los valores iniciales de calibración están en `Core/Src/app.c`: nivel 500–3500 cuentas y humedad 3500–500 cuentas. Deben ajustarse midiendo cada sensor en sus condiciones seca/vacía y húmeda/llena.
 
 ## Bluetooth HM-10
 

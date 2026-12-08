@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "aplicacion.h"
+#include "app.h"
 #include "comunicacion_bluetooth.h"
 
 /* USER CODE END Includes */
@@ -96,7 +96,7 @@ int main(void)
   MX_ADC1_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-  aplicacion_inicializar();
+  app_inicializar();
   comunicacion_bluetooth_inicializar(&huart2);
 
   /* USER CODE END 2 */
@@ -108,7 +108,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    aplicacion_actualizar(HAL_GetTick());
+    app_actualizar(HAL_GetTick());
   }
   /* USER CODE END 3 */
 }

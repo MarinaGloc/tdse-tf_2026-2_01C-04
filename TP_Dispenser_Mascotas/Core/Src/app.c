@@ -1,4 +1,4 @@
-#include "aplicacion.h"
+#include "app.h"
 #include "comunicacion_bluetooth.h"
 #include "configuracion_flash.h"
 #include "dispensador.h"
@@ -44,8 +44,8 @@ static void actualizar_bluetooth(void)
             dispensador_entregadas(&dispensador), dispensador_rechazadas(&dispensador)
         };
         sensores_protocolo_t sensores = {
-            aplicacion_nivel_porcentaje(), aplicacion_humedad_porcentaje(),
-            aplicacion_alimento_en_buen_estado()
+            app_nivel_porcentaje(), app_humedad_porcentaje(),
+            app_alimento_en_buen_estado()
         };
         (void)protocolo_ejecutar(comando, &configuracion, estadisticas, sensores,
                                 guardar_configuracion, 0, respuesta, sizeof respuesta);
@@ -77,7 +77,7 @@ static void actualizar_adc(uint32_t ahora_ms)
     adc_pendiente = true;
 }
 
-void aplicacion_inicializar(void)
+void app_inicializar(void)
 {
     uint32_t ahora_ms = HAL_GetTick();
     uint8_t i;
@@ -93,7 +93,7 @@ void aplicacion_inicializar(void)
         HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin) == GPIO_PIN_RESET, ahora_ms);
 }
 
-void aplicacion_actualizar(uint32_t ahora_ms)
+void app_actualizar(uint32_t ahora_ms)
 {
     uint8_t secuencia[JUEGO_MAXIMO_SECUENCIA];
     uint8_t presionado = JUEGO_SIN_BOTON;
@@ -117,7 +117,7 @@ void aplicacion_actualizar(uint32_t ahora_ms)
 
     boton_usuario = HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin) == GPIO_PIN_RESET;
     if (filtro_boton_actualizar(&filtro_boton_usuario, boton_usuario, ahora_ms))
-        (void)aplicacion_solicitar_programada(ahora_ms);
+        (void)app_solicitar_programada(ahora_ms);
     dispensador_actualizar(&dispensador, ahora_ms);
 
     for (i=0u; i<JUEGO_CANTIDAD_CANALES; i++) {
@@ -134,13 +134,13 @@ void aplicacion_actualizar(uint32_t ahora_ms)
     actualizar_adc(ahora_ms);
 }
 
-bool aplicacion_solicitar_programada(uint32_t ahora_ms) { return dispensador_solicitar(&dispensador, ahora_ms); }
-uint32_t aplicacion_aciertos(void) { return juego_aciertos(&juego); }
-uint32_t aplicacion_errores(void) { return juego_errores(&juego); }
-uint32_t aplicacion_porciones(void) { return dispensador_entregadas(&dispensador); }
-uint32_t aplicacion_rechazadas(void) { return dispensador_rechazadas(&dispensador); }
-uint16_t aplicacion_nivel_crudo(void) { return lecturas.nivel_crudo; }
-uint16_t aplicacion_humedad_cruda(void) { return lecturas.humedad_cruda; }
-uint8_t aplicacion_nivel_porcentaje(void) { return sensor_porcentaje(lecturas.nivel_crudo, (calibracion_sensor_t){500u, 3500u}); }
-uint8_t aplicacion_humedad_porcentaje(void) { return sensor_porcentaje(lecturas.humedad_cruda, (calibracion_sensor_t){3500u, 500u}); }
-bool aplicacion_alimento_en_buen_estado(void) { return sensores_alimento_en_buen_estado(aplicacion_humedad_porcentaje()); }
+bool app_solicitar_programada(uint32_t ahora_ms) { return dispensador_solicitar(&dispensador, ahora_ms); }
+uint32_t app_aciertos(void) { return juego_aciertos(&juego); }
+uint32_t app_errores(void) { return juego_errores(&juego); }
+uint32_t app_porciones(void) { return dispensador_entregadas(&dispensador); }
+uint32_t app_rechazadas(void) { return dispensador_rechazadas(&dispensador); }
+uint16_t app_nivel_crudo(void) { return lecturas.nivel_crudo; }
+uint16_t app_humedad_cruda(void) { return lecturas.humedad_cruda; }
+uint8_t app_nivel_porcentaje(void) { return sensor_porcentaje(lecturas.nivel_crudo, (calibracion_sensor_t){500u, 3500u}); }
+uint8_t app_humedad_porcentaje(void) { return sensor_porcentaje(lecturas.humedad_cruda, (calibracion_sensor_t){3500u, 500u}); }
+bool app_alimento_en_buen_estado(void) { return sensores_alimento_en_buen_estado(app_humedad_porcentaje()); }
