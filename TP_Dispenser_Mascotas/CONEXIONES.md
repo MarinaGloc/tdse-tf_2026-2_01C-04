@@ -2,17 +2,19 @@
 
 Todas las masas (`GND`) deben estar unidas. Las entradas del STM32F103RB admiten como máximo **3,3 V**: no conecte una salida analógica de 5 V directamente a PA0 o PA1.
 
-## Juego secuencial (hasta tres pasos)
+## Juego secuencial con un módulo RGB
 
-| Canal | Pulsador | LED |
+| Color mostrado | Pulsador correspondiente | Canal RGB |
 |---|---|---|
-| 1 | PC0 | PC4 |
-| 2 | PC1 | PC5 |
-| 3 | PC2 | PC6 |
-| 4 (reservado) | PC3 | PC7 |
+| Rojo | PC0 | PC4 |
+| Verde | PC1 | PC5 |
+| Azul | PC2 | PC6 |
 
-- Para el juego actual conectar los canales 1–3. Cada pulsador va entre PC0–PC2 y GND. El firmware activa el pull-up interno; no hace falta una resistencia externa.
-- Cada LED individual se conecta: pin PC4–PC7 → resistencia de 220–330 Ω → ánodo del LED; cátodo → GND.
+- Cada pulsador va entre PC0–PC2 y GND. El firmware activa el pull-up interno; no hace falta una resistencia externa.
+- Para un módulo RGB de cátodo común: conectar el cátodo a GND y cada canal rojo, verde y azul a PC4, PC5 y PC6 respectivamente, con resistencias de 220–330 Ω si el módulo no las incorpora.
+- La secuencia se presenta con colores: rojo corresponde al botón 1, verde al botón 2 y azul al botón 3.
+- Cada color permanece encendido 1500 ms y hay 500 ms de pausa entre colores.
+- Después de un botón correcto, el módulo destella en verde durante 300 ms. El siguiente botón se acepta al terminar esa confirmación y desde allí comienza su tiempo límite. Ante un botón incorrecto o tiempo agotado, destella en rojo durante 500 ms.
 
 ## LED RGB que simula el servomotor
 
@@ -57,11 +59,11 @@ Comandos terminados en salto de línea: `OBTENER CONFIGURACION`, `ESTABLECER TIE
 
 ## Funcionamiento del juego
 
-La dificultad define la longitud de la secuencia: uno, dos o tres LEDs. Cada LED permanece encendido 500 ms y hay 250 ms entre pasos. Después se deben presionar los botones en el mismo orden. El tiempo límite vuelve a empezar después de cada botón correcto.
+La dificultad define la longitud de la secuencia: uno, dos o tres colores. Cada color permanece encendido 1500 ms y hay 500 ms entre pasos. Después se deben presionar los botones en el mismo orden. El tiempo límite vuelve a empezar después de cada botón correcto. El siguiente desafío comienza tres segundos después de finalizar el anterior.
 
 ## Prueba rápida
 
-1. Encender la placa; cada dos segundos se inicia automáticamente una secuencia de LEDs.
+1. Encender la placa; tres segundos después se inicia automáticamente una secuencia de colores. Los desafíos siguientes comienzan tres segundos después de terminar el anterior.
 2. Presionar los botones en el orden mostrado. Una respuesta correcta completa inicia durante un segundo la animación roja del RGB.
 3. Presionar B1 para simular una entrega programada.
 4. Después de cinco entregas dentro de una hora, el RGB queda rojo fijo y las solicitudes siguientes se rechazan.

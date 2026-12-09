@@ -7,8 +7,11 @@
 #include "protocolo.h"
 #include "sensores.h"
 
-#define INTERVALO_DESAFIO_MS 2000u
+#define INTERVALO_DESAFIO_MS 3000u
 #define INTERVALO_SENSORES_MS 250u
+#define FEEDBACK_ERROR_MS 500u
+#define CANAL_ROJO 0u
+#define CANAL_VERDE 1u
 
 static juego_t juego;
 static dispensador_t dispensador;
@@ -21,12 +24,31 @@ static filtro_boton_t filtro_boton_usuario;
 static bool adc_pendiente;
 static uint8_t canal_adc;
 static uint32_t inicio_adc_ms;
+static uint32_t inicio_feedback_ms;
+static uint32_t duracion_feedback_ms;
+static uint8_t canal_feedback;
 static const uint16_t pines_botones[JUEGO_CANTIDAD_CANALES] = {
-    JUEGO_BOTON_1_Pin, JUEGO_BOTON_2_Pin, JUEGO_BOTON_3_Pin, JUEGO_BOTON_4_Pin
+    JUEGO_BOTON_1_Pin, JUEGO_BOTON_2_Pin, JUEGO_BOTON_3_Pin
 };
 static const uint16_t pines_led[JUEGO_CANTIDAD_CANALES] = {
-    JUEGO_LED_1_Pin, JUEGO_LED_2_Pin, JUEGO_LED_3_Pin, JUEGO_LED_4_Pin
+    JUEGO_RGB_ROJO_Pin, JUEGO_RGB_VERDE_Pin, JUEGO_RGB_AZUL_Pin
 };
+
+static void mostrar_feedback(uint8_t canal, uint32_t duracion_ms, uint32_t ahora_ms)
+{
+    canal_feedback = canal;
+    inicio_feedback_ms = ahora_ms;
+    duracion_feedback_ms = duracion_ms;
+}
+
+static uint8_t canal_visible_juego(uint32_t ahora_ms)
+{
+    if (duracion_feedback_ms != 0u) {
+        if ((uint32_t)(ahora_ms - inicio_feedback_ms) < duracion_feedback_ms) return canal_feedback;
+        duracion_feedback_ms = 0u;
+    }
+    return juego_canal_presentado(&juego, ahora_ms);
+}
 
 static bool guardar_configuracion(const configuracion_t *valor, void *contexto)
 {
@@ -100,6 +122,8 @@ void app_actualizar(uint32_t ahora_ms)
     uint8_t i;
     bool boton_usuario;
     estado_dispensador_t estado;
+    resultado_juego_t resultado;
+    uint8_t canal_visible;
 
     actualizar_bluetooth();
     for (i=0u; i<JUEGO_CANTIDAD_CANALES; i++) {
@@ -110,18 +134,27 @@ void app_actualizar(uint32_t ahora_ms)
         for (i=0u; i<configuracion.dificultad; i++)
             secuencia[i] = (uint8_t)(((ahora_ms >> (i*3u)) + (uint32_t)(i*5u)) % 3u);
         (void)juego_iniciar_secuencia(&juego, secuencia, configuracion.dificultad, ahora_ms);
+    }
+    resultado = juego_actualizar(&juego, presionado, ahora_ms);
+    if (resultado == JUEGO_BOTON_CORRECTO) {
+        mostrar_feedback(CANAL_VERDE, JUEGO_FEEDBACK_CORRECTO_MS, ahora_ms);
+    } else if (resultado == JUEGO_PREMIO) {
+        mostrar_feedback(CANAL_VERDE, JUEGO_FEEDBACK_CORRECTO_MS, ahora_ms);
+        ultimo_desafio_ms = ahora_ms;
+        (void)dispensador_solicitar(&dispensador, ahora_ms);
+    } else if (resultado == JUEGO_ERROR) {
+        mostrar_feedback(CANAL_ROJO, FEEDBACK_ERROR_MS, ahora_ms);
         ultimo_desafio_ms = ahora_ms;
     }
-    if (juego_actualizar(&juego, presionado, ahora_ms) == JUEGO_PREMIO)
-        (void)dispensador_solicitar(&dispensador, ahora_ms);
 
     boton_usuario = HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin) == GPIO_PIN_RESET;
     if (filtro_boton_actualizar(&filtro_boton_usuario, boton_usuario, ahora_ms))
         (void)app_solicitar_programada(ahora_ms);
     dispensador_actualizar(&dispensador, ahora_ms);
 
+    canal_visible = canal_visible_juego(ahora_ms);
     for (i=0u; i<JUEGO_CANTIDAD_CANALES; i++) {
-        GPIO_PinState encendido = juego_canal_presentado(&juego, ahora_ms) == i ? GPIO_PIN_SET : GPIO_PIN_RESET;
+        GPIO_PinState encendido = canal_visible == i ? GPIO_PIN_SET : GPIO_PIN_RESET;
         HAL_GPIO_WritePin(GPIOC, pines_led[i], encendido);
     }
 

@@ -232,7 +232,7 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(GPIOC, JUEGO_LED_1_Pin|JUEGO_LED_2_Pin|JUEGO_LED_3_Pin|JUEGO_LED_4_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOC, JUEGO_RGB_ROJO_Pin|JUEGO_RGB_VERDE_Pin|JUEGO_RGB_AZUL_Pin|JUEGO_LED_RESERVA_Pin, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(GPIOB, RGB_VERDE_Pin|RGB_AZUL_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : B1_Pin */
@@ -253,7 +253,7 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
-  GPIO_InitStruct.Pin = JUEGO_LED_1_Pin|JUEGO_LED_2_Pin|JUEGO_LED_3_Pin|JUEGO_LED_4_Pin;
+  GPIO_InitStruct.Pin = JUEGO_RGB_ROJO_Pin|JUEGO_RGB_VERDE_Pin|JUEGO_RGB_AZUL_Pin|JUEGO_LED_RESERVA_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;

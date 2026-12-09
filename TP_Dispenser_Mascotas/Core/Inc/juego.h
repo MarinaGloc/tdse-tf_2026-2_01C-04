@@ -4,14 +4,25 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define JUEGO_CANTIDAD_CANALES 4u
+#define JUEGO_CANTIDAD_CANALES 3u
 #define JUEGO_MAXIMO_SECUENCIA 3u
-#define JUEGO_LED_ENCENDIDO_MS 500u
-#define JUEGO_PAUSA_LED_MS 250u
+#define JUEGO_LED_ENCENDIDO_MS 1500u
+#define JUEGO_PAUSA_LED_MS 500u
+#define JUEGO_FEEDBACK_CORRECTO_MS 300u
 #define JUEGO_SIN_BOTON 0xFFu
 
-typedef enum { JUEGO_SIN_PREMIO = 0, JUEGO_PREMIO = 1 } resultado_juego_t;
-typedef enum { JUEGO_INACTIVO = 0, JUEGO_PRESENTANDO, JUEGO_ESPERANDO_ENTRADA } estado_juego_t;
+typedef enum {
+    JUEGO_SIN_EVENTO = 0,
+    JUEGO_BOTON_CORRECTO,
+    JUEGO_PREMIO,
+    JUEGO_ERROR
+} resultado_juego_t;
+typedef enum {
+    JUEGO_INACTIVO = 0,
+    JUEGO_PRESENTANDO,
+    JUEGO_ESPERANDO_ENTRADA,
+    JUEGO_CONFIRMACION_CORRECTA
+} estado_juego_t;
 typedef struct { uint32_t tiempo_respuesta_ms; } configuracion_juego_t;
 
 typedef struct {

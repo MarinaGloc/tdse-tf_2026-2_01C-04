@@ -80,10 +80,10 @@ void Error_Handler(void);
 #define JUEGO_BOTON_2_Pin GPIO_PIN_1
 #define JUEGO_BOTON_3_Pin GPIO_PIN_2
 #define JUEGO_BOTON_4_Pin GPIO_PIN_3
-#define JUEGO_LED_1_Pin GPIO_PIN_4
-#define JUEGO_LED_2_Pin GPIO_PIN_5
-#define JUEGO_LED_3_Pin GPIO_PIN_6
-#define JUEGO_LED_4_Pin GPIO_PIN_7
+#define JUEGO_RGB_ROJO_Pin GPIO_PIN_4
+#define JUEGO_RGB_VERDE_Pin GPIO_PIN_5
+#define JUEGO_RGB_AZUL_Pin GPIO_PIN_6
+#define JUEGO_LED_RESERVA_Pin GPIO_PIN_7
 #define TMS_Pin GPIO_PIN_13
 #define TMS_GPIO_Port GPIOA
 #define TCK_Pin GPIO_PIN_14

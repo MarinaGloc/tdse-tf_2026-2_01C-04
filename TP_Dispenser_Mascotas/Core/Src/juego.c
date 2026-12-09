@@ -40,19 +40,25 @@ bool juego_iniciar_secuencia(juego_t *juego, const uint8_t *secuencia, uint8_t l
 
 resultado_juego_t juego_actualizar(juego_t *juego, uint8_t boton_presionado, uint32_t ahora_ms)
 {
-    if (juego == 0) return JUEGO_SIN_PREMIO;
+    if (juego == 0) return JUEGO_SIN_EVENTO;
     avanzar_presentacion(juego, ahora_ms);
-    if (juego->estado != JUEGO_ESPERANDO_ENTRADA) return JUEGO_SIN_PREMIO;
+    if (juego->estado == JUEGO_CONFIRMACION_CORRECTA) {
+        if ((uint32_t)(ahora_ms - juego->inicio_estado_ms) < JUEGO_FEEDBACK_CORRECTO_MS)
+            return JUEGO_SIN_EVENTO;
+        juego->estado = JUEGO_ESPERANDO_ENTRADA;
+        juego->inicio_respuesta_ms = juego->inicio_estado_ms + JUEGO_FEEDBACK_CORRECTO_MS;
+    }
+    if (juego->estado != JUEGO_ESPERANDO_ENTRADA) return JUEGO_SIN_EVENTO;
     if ((uint32_t)(ahora_ms - juego->inicio_respuesta_ms) >= juego->configuracion.tiempo_respuesta_ms) {
         juego->estado = JUEGO_INACTIVO;
         juego->errores++;
-        return JUEGO_SIN_PREMIO;
+        return JUEGO_ERROR;
     }
-    if (boton_presionado >= JUEGO_CANTIDAD_CANALES) return JUEGO_SIN_PREMIO;
+    if (boton_presionado >= JUEGO_CANTIDAD_CANALES) return JUEGO_SIN_EVENTO;
     if (boton_presionado != juego->secuencia[juego->indice_entrada]) {
         juego->estado = JUEGO_INACTIVO;
         juego->errores++;
-        return JUEGO_SIN_PREMIO;
+        return JUEGO_ERROR;
     }
     juego->indice_entrada++;
     if (juego->indice_entrada == juego->longitud_secuencia) {
@@ -60,8 +66,9 @@ resultado_juego_t juego_actualizar(juego_t *juego, uint8_t boton_presionado, uin
         juego->aciertos++;
         return JUEGO_PREMIO;
     }
-    juego->inicio_respuesta_ms = ahora_ms;
-    return JUEGO_SIN_PREMIO;
+    juego->estado = JUEGO_CONFIRMACION_CORRECTA;
+    juego->inicio_estado_ms = ahora_ms;
+    return JUEGO_BOTON_CORRECTO;
 }
 
 uint8_t juego_canal_presentado(const juego_t *juego, uint32_t ahora_ms)
