@@ -27,7 +27,7 @@ La configuración inicial supone un módulo **común cátodo**:
 | Azul | PB10 |
 | Cátodo común | GND |
 
-Si el módulo no incorpora resistencias, colocar una resistencia de 220–330 Ω en serie con cada canal. Verde fijo indica disponibilidad, rojo animado indica una entrega y rojo fijo indica que se alcanzó el límite. El canal azul queda reservado.
+Si el módulo no incorpora resistencias, colocar una resistencia de 220–330 Ω en serie con cada canal. Verde fijo indica disponibilidad, rojo animado indica una entrega y rojo fijo indica bloqueo por humedad, por falta de una primera lectura válida o por haber alcanzado el límite. El canal azul queda reservado.
 
 Si el módulo es común ánodo, su común va a 3,3 V y se debe invertir la polaridad de las tres salidas en `Core/Src/app.c`.
 
@@ -63,6 +63,14 @@ Para visualizar los mensajes:
 6. Presionar el botón rojo `Start/Stop Trace` de la vista y luego reanudar el programa.
 
 La salida SWV no utiliza USART2 y por lo tanto no interfiere con el HM-10. El umbral actual considera `BUENO` hasta 60 % inclusive y `HUMEDO` por encima de 60 %.
+
+### Bloqueo del dispensador por humedad
+
+- Al encender, el dispensador permanece bloqueado hasta obtener la primera lectura del HW-390.
+- Con estado `HUMEDO`, se rechazan tanto los premios del juego como las entregas solicitadas con el botón azul de la Nucleo.
+- Cada intento bloqueado incrementa la estadística de porciones rechazadas.
+- El RGB del dispensador permanece rojo mientras el alimento esté húmedo.
+- Cuando el estado vuelve a `BUENO`, el dispensador se desbloquea automáticamente, salvo que también se haya alcanzado el límite de premios de la ventana actual.
 
 ## Bluetooth HM-10
 

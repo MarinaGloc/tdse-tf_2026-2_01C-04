@@ -83,6 +83,7 @@ static void actualizar_adc(uint32_t ahora_ms)
                 lecturas.humedad_cruda = valor;
                 humedad_pct = app_humedad_porcentaje();
                 estado_bueno = sensores_alimento_en_buen_estado(humedad_pct);
+                dispensador_establecer_humedad_segura(&dispensador, estado_bueno);
                 if (monitor_humedad_necesita_informe(&monitor_humedad, estado_bueno)) {
                     depuracion_humedad_solicitar(humedad_pct, estado_bueno);
                     monitor_humedad_confirmar_informe(&monitor_humedad, estado_bueno);
@@ -111,6 +112,7 @@ void app_inicializar(void)
     (void)juego_inicializar(&juego, (configuracion_juego_t){configuracion.tiempo_respuesta_ms});
     (void)dispensador_inicializar(&dispensador,
         (configuracion_dispensador_t){configuracion.limite_premios, 3600000u, 1000u}, ahora_ms);
+    dispensador_establecer_humedad_segura(&dispensador, false);
     for (i=0u; i<JUEGO_CANTIDAD_CANALES; i++) {
         filtro_boton_inicializar(&filtros_botones[i],
             HAL_GPIO_ReadPin(GPIOC, pines_botones[i]) == GPIO_PIN_RESET, ahora_ms);
@@ -131,6 +133,7 @@ void app_actualizar(uint32_t ahora_ms)
 
     actualizar_bluetooth();
     depuracion_humedad_actualizar();
+    actualizar_adc(ahora_ms);
     for (i=0u; i<JUEGO_CANTIDAD_CANALES; i++) {
         bool crudo = HAL_GPIO_ReadPin(GPIOC, pines_botones[i]) == GPIO_PIN_RESET;
         if (filtro_boton_actualizar(&filtros_botones[i], crudo, ahora_ms)) presionado = i;
@@ -172,7 +175,6 @@ void app_actualizar(uint32_t ahora_ms)
     HAL_GPIO_WritePin(RGB_AZUL_GPIO_Port, RGB_AZUL_Pin, GPIO_PIN_RESET);
     TIM3->CCR3 = estado == DISPENSADOR_ENTREGANDO ? (ahora_ms % 1000u) :
                  (estado == DISPENSADOR_BLOQUEADO ? 999u : 0u);
-    actualizar_adc(ahora_ms);
 }
 
 bool app_solicitar_programada(uint32_t ahora_ms) { return dispensador_solicitar(&dispensador, ahora_ms); }

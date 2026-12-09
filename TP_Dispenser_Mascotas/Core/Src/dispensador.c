@@ -5,6 +5,18 @@ static bool transcurrio(uint32_t ahora, uint32_t desde, uint32_t duracion)
     return (uint32_t)(ahora - desde) >= duracion;
 }
 
+static void recalcular_estado(dispensador_t *dispensador)
+{
+    if (dispensador->bloqueado_humedad) {
+        dispensador->estado = DISPENSADOR_BLOQUEADO;
+    } else if (dispensador->entrega_en_curso) {
+        dispensador->estado = DISPENSADOR_ENTREGANDO;
+    } else {
+        dispensador->estado = dispensador->porciones_en_ventana >= dispensador->configuracion.maximo_porciones
+                               ? DISPENSADOR_BLOQUEADO : DISPENSADOR_DISPONIBLE;
+    }
+}
+
 bool dispensador_inicializar(dispensador_t *dispensador, configuracion_dispensador_t configuracion, uint32_t ahora_ms)
 {
     if ((dispensador == 0) || (configuracion.maximo_porciones == 0u) ||
@@ -18,25 +30,32 @@ bool dispensador_inicializar(dispensador_t *dispensador, configuracion_dispensad
 
 void dispensador_actualizar(dispensador_t *dispensador, uint32_t ahora_ms)
 {
+    bool recalcular = false;
     if (transcurrio(ahora_ms, dispensador->inicio_ventana_ms, dispensador->configuracion.ventana_ms)) {
         dispensador->inicio_ventana_ms = ahora_ms;
         dispensador->porciones_en_ventana = 0u;
-        if (dispensador->estado == DISPENSADOR_BLOQUEADO) dispensador->estado = DISPENSADOR_DISPONIBLE;
+        recalcular = true;
     }
-    if ((dispensador->estado == DISPENSADOR_ENTREGANDO) &&
+    if (dispensador->entrega_en_curso &&
         transcurrio(ahora_ms, dispensador->inicio_entrega_ms, dispensador->configuracion.entrega_ms)) {
-        dispensador->estado = dispensador->porciones_en_ventana >= dispensador->configuracion.maximo_porciones
-                                ? DISPENSADOR_BLOQUEADO : DISPENSADOR_DISPONIBLE;
+        dispensador->entrega_en_curso = false;
+        recalcular = true;
     }
+    if (recalcular) recalcular_estado(dispensador);
 }
 
 void dispensador_establecer_limite(dispensador_t *dispensador, uint16_t maximo_porciones)
 {
     if ((dispensador == 0) || (maximo_porciones == 0u)) return;
     dispensador->configuracion.maximo_porciones = maximo_porciones;
-    if (dispensador->estado == DISPENSADOR_ENTREGANDO) return;
-    dispensador->estado = dispensador->porciones_en_ventana >= maximo_porciones
-                           ? DISPENSADOR_BLOQUEADO : DISPENSADOR_DISPONIBLE;
+    recalcular_estado(dispensador);
+}
+
+void dispensador_establecer_humedad_segura(dispensador_t *dispensador, bool humedad_segura)
+{
+    if (dispensador == 0) return;
+    dispensador->bloqueado_humedad = !humedad_segura;
+    recalcular_estado(dispensador);
 }
 
 bool dispensador_solicitar(dispensador_t *dispensador, uint32_t ahora_ms)
@@ -54,6 +73,7 @@ bool dispensador_solicitar(dispensador_t *dispensador, uint32_t ahora_ms)
     dispensador->porciones_en_ventana++;
     dispensador->entregadas++;
     dispensador->inicio_entrega_ms = ahora_ms;
+    dispensador->entrega_en_curso = true;
     dispensador->estado = DISPENSADOR_ENTREGANDO;
     return true;
 }
