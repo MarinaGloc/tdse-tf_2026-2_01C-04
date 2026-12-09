@@ -10,7 +10,7 @@
 
 #define INTERVALO_DESAFIO_MS 3000u
 #define INTERVALO_SENSORES_MS 250u
-#define FEEDBACK_CORRECTO_MS 300u
+#define FEEDBACK_PREMIO_MS 500u
 #define FEEDBACK_ERROR_MS 500u
 #define CANAL_ROJO 0u
 #define CANAL_VERDE 1u
@@ -127,9 +127,9 @@ void app_actualizar(uint32_t ahora_ms)
     }
     resultado = juego_actualizar(&juego, presionado, ahora_ms);
     if (resultado == JUEGO_BOTON_CORRECTO) {
-        indicador_juego_iniciar(&indicador, presionado, CANAL_VERDE, FEEDBACK_CORRECTO_MS, ahora_ms);
+        indicador_juego_iniciar(&indicador, presionado, JUEGO_SIN_BOTON, 0u, ahora_ms);
     } else if (resultado == JUEGO_PREMIO) {
-        indicador_juego_iniciar(&indicador, presionado, CANAL_VERDE, FEEDBACK_CORRECTO_MS, ahora_ms);
+        indicador_juego_iniciar(&indicador, presionado, CANAL_VERDE, FEEDBACK_PREMIO_MS, ahora_ms);
         ultimo_desafio_ms = ahora_ms;
         (void)dispensador_solicitar(&dispensador, ahora_ms);
     } else if (resultado == JUEGO_ERROR) {

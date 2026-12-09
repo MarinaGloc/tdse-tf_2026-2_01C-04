@@ -85,14 +85,14 @@ static int probar_juego(void)
     VERIFICAR(juego_canal_presentado(&juego, 5510u) == JUEGO_SIN_BOTON);
     VERIFICAR(juego_actualizar(&juego, 2u, 5510u) == JUEGO_BOTON_CORRECTO);
     VERIFICAR(juego_actualizar(&juego, 1u, 5609u) == JUEGO_SIN_EVENTO);
-    VERIFICAR(juego_actualizar(&juego, 1u, 6109u) == JUEGO_SIN_EVENTO);
-    VERIFICAR(juego_actualizar(&juego, 1u, 6110u) == JUEGO_BOTON_CORRECTO);
-    VERIFICAR(juego_actualizar(&juego, 2u, 6710u) == JUEGO_PREMIO);
+    VERIFICAR(juego_actualizar(&juego, 1u, 5809u) == JUEGO_SIN_EVENTO);
+    VERIFICAR(juego_actualizar(&juego, 1u, 5810u) == JUEGO_BOTON_CORRECTO);
+    VERIFICAR(juego_actualizar(&juego, 2u, 6110u) == JUEGO_PREMIO);
     VERIFICAR(juego_aciertos(&juego) == 1u);
     VERIFICAR(juego_iniciar_secuencia(&juego, secuencia, 2u, 7000u));
     VERIFICAR(juego_actualizar(&juego, 2u, 10500u) == JUEGO_BOTON_CORRECTO);
     VERIFICAR(juego_actualizar(&juego, 0u, 10501u) == JUEGO_SIN_EVENTO);
-    VERIFICAR(juego_actualizar(&juego, 0u, 11100u) == JUEGO_ERROR);
+    VERIFICAR(juego_actualizar(&juego, 0u, 10800u) == JUEGO_ERROR);
     VERIFICAR(juego_errores(&juego) == 1u);
     VERIFICAR(juego_iniciar_secuencia(&juego, secuencia, 1u, UINT32_MAX - 1499u));
     VERIFICAR(juego_actualizar(&juego, 2u, 0u) == JUEGO_PREMIO);
@@ -118,12 +118,16 @@ static int probar_filtro_boton_activo_bajo(void)
 static int probar_indicador_juego(void)
 {
     indicador_juego_t indicador = {0};
-    indicador_juego_iniciar(&indicador, 2u, 1u, 300u, 1000u);
+    indicador_juego_iniciar(&indicador, 2u, JUEGO_SIN_BOTON, 0u, 1000u);
     VERIFICAR(indicador_juego_canal(&indicador, 1000u) == 2u);
     VERIFICAR(indicador_juego_canal(&indicador, 1299u) == 2u);
-    VERIFICAR(indicador_juego_canal(&indicador, 1300u) == 1u);
-    VERIFICAR(indicador_juego_canal(&indicador, 1599u) == 1u);
-    VERIFICAR(indicador_juego_canal(&indicador, 1600u) == JUEGO_SIN_BOTON);
+    VERIFICAR(indicador_juego_canal(&indicador, 1300u) == JUEGO_SIN_BOTON);
+
+    indicador_juego_iniciar(&indicador, 0u, 1u, 500u, 1500u);
+    VERIFICAR(indicador_juego_canal(&indicador, 1799u) == 0u);
+    VERIFICAR(indicador_juego_canal(&indicador, 1800u) == 1u);
+    VERIFICAR(indicador_juego_canal(&indicador, 2299u) == 1u);
+    VERIFICAR(indicador_juego_canal(&indicador, 2300u) == JUEGO_SIN_BOTON);
 
     indicador_juego_iniciar(&indicador, 2u, 0u, 500u, 2000u);
     VERIFICAR(indicador_juego_canal(&indicador, 2299u) == 2u);
