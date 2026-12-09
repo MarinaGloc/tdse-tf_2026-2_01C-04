@@ -3,12 +3,14 @@
 #include "configuracion_flash.h"
 #include "dispensador.h"
 #include "filtro_boton.h"
+#include "indicador_juego.h"
 #include "juego.h"
 #include "protocolo.h"
 #include "sensores.h"
 
 #define INTERVALO_DESAFIO_MS 3000u
 #define INTERVALO_SENSORES_MS 250u
+#define FEEDBACK_CORRECTO_MS 300u
 #define FEEDBACK_ERROR_MS 500u
 #define CANAL_ROJO 0u
 #define CANAL_VERDE 1u
@@ -24,9 +26,7 @@ static filtro_boton_t filtro_boton_usuario;
 static bool adc_pendiente;
 static uint8_t canal_adc;
 static uint32_t inicio_adc_ms;
-static uint32_t inicio_feedback_ms;
-static uint32_t duracion_feedback_ms;
-static uint8_t canal_feedback;
+static indicador_juego_t indicador;
 static const uint16_t pines_botones[JUEGO_CANTIDAD_CANALES] = {
     JUEGO_BOTON_1_Pin, JUEGO_BOTON_2_Pin, JUEGO_BOTON_3_Pin
 };
@@ -34,20 +34,10 @@ static const uint16_t pines_led[JUEGO_CANTIDAD_CANALES] = {
     JUEGO_RGB_ROJO_Pin, JUEGO_RGB_VERDE_Pin, JUEGO_RGB_AZUL_Pin
 };
 
-static void mostrar_feedback(uint8_t canal, uint32_t duracion_ms, uint32_t ahora_ms)
-{
-    canal_feedback = canal;
-    inicio_feedback_ms = ahora_ms;
-    duracion_feedback_ms = duracion_ms;
-}
-
 static uint8_t canal_visible_juego(uint32_t ahora_ms)
 {
-    if (duracion_feedback_ms != 0u) {
-        if ((uint32_t)(ahora_ms - inicio_feedback_ms) < duracion_feedback_ms) return canal_feedback;
-        duracion_feedback_ms = 0u;
-    }
-    return juego_canal_presentado(&juego, ahora_ms);
+    uint8_t canal = indicador_juego_canal(&indicador, ahora_ms);
+    return canal != JUEGO_SIN_BOTON ? canal : juego_canal_presentado(&juego, ahora_ms);
 }
 
 static bool guardar_configuracion(const configuracion_t *valor, void *contexto)
@@ -137,13 +127,16 @@ void app_actualizar(uint32_t ahora_ms)
     }
     resultado = juego_actualizar(&juego, presionado, ahora_ms);
     if (resultado == JUEGO_BOTON_CORRECTO) {
-        mostrar_feedback(CANAL_VERDE, JUEGO_FEEDBACK_CORRECTO_MS, ahora_ms);
+        indicador_juego_iniciar(&indicador, presionado, CANAL_VERDE, FEEDBACK_CORRECTO_MS, ahora_ms);
     } else if (resultado == JUEGO_PREMIO) {
-        mostrar_feedback(CANAL_VERDE, JUEGO_FEEDBACK_CORRECTO_MS, ahora_ms);
+        indicador_juego_iniciar(&indicador, presionado, CANAL_VERDE, FEEDBACK_CORRECTO_MS, ahora_ms);
         ultimo_desafio_ms = ahora_ms;
         (void)dispensador_solicitar(&dispensador, ahora_ms);
     } else if (resultado == JUEGO_ERROR) {
-        mostrar_feedback(CANAL_ROJO, FEEDBACK_ERROR_MS, ahora_ms);
+        indicador_juego_iniciar(&indicador, presionado, CANAL_ROJO, FEEDBACK_ERROR_MS, ahora_ms);
+        ultimo_desafio_ms = ahora_ms;
+    } else if (resultado == JUEGO_TIEMPO_AGOTADO) {
+        indicador_juego_iniciar(&indicador, JUEGO_SIN_BOTON, CANAL_ROJO, FEEDBACK_ERROR_MS, ahora_ms);
         ultimo_desafio_ms = ahora_ms;
     }
 

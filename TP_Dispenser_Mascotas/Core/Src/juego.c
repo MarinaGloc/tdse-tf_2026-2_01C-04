@@ -43,16 +43,16 @@ resultado_juego_t juego_actualizar(juego_t *juego, uint8_t boton_presionado, uin
     if (juego == 0) return JUEGO_SIN_EVENTO;
     avanzar_presentacion(juego, ahora_ms);
     if (juego->estado == JUEGO_CONFIRMACION_CORRECTA) {
-        if ((uint32_t)(ahora_ms - juego->inicio_estado_ms) < JUEGO_FEEDBACK_CORRECTO_MS)
+        if ((uint32_t)(ahora_ms - juego->inicio_estado_ms) < JUEGO_CONFIRMACION_CORRECTA_MS)
             return JUEGO_SIN_EVENTO;
         juego->estado = JUEGO_ESPERANDO_ENTRADA;
-        juego->inicio_respuesta_ms = juego->inicio_estado_ms + JUEGO_FEEDBACK_CORRECTO_MS;
+        juego->inicio_respuesta_ms = juego->inicio_estado_ms + JUEGO_CONFIRMACION_CORRECTA_MS;
     }
     if (juego->estado != JUEGO_ESPERANDO_ENTRADA) return JUEGO_SIN_EVENTO;
     if ((uint32_t)(ahora_ms - juego->inicio_respuesta_ms) >= juego->configuracion.tiempo_respuesta_ms) {
         juego->estado = JUEGO_INACTIVO;
         juego->errores++;
-        return JUEGO_ERROR;
+        return JUEGO_TIEMPO_AGOTADO;
     }
     if (boton_presionado >= JUEGO_CANTIDAD_CANALES) return JUEGO_SIN_EVENTO;
     if (boton_presionado != juego->secuencia[juego->indice_entrada]) {

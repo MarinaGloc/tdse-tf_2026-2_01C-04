@@ -2,6 +2,7 @@
 #include "configuracion.h"
 #include "dispensador.h"
 #include "filtro_boton.h"
+#include "indicador_juego.h"
 #include "juego.h"
 #include "protocolo.h"
 #include "sensores.h"
@@ -84,19 +85,19 @@ static int probar_juego(void)
     VERIFICAR(juego_canal_presentado(&juego, 5510u) == JUEGO_SIN_BOTON);
     VERIFICAR(juego_actualizar(&juego, 2u, 5510u) == JUEGO_BOTON_CORRECTO);
     VERIFICAR(juego_actualizar(&juego, 1u, 5609u) == JUEGO_SIN_EVENTO);
-    VERIFICAR(juego_actualizar(&juego, 1u, 5809u) == JUEGO_SIN_EVENTO);
-    VERIFICAR(juego_actualizar(&juego, 1u, 5810u) == JUEGO_BOTON_CORRECTO);
-    VERIFICAR(juego_actualizar(&juego, 2u, 6110u) == JUEGO_PREMIO);
+    VERIFICAR(juego_actualizar(&juego, 1u, 6109u) == JUEGO_SIN_EVENTO);
+    VERIFICAR(juego_actualizar(&juego, 1u, 6110u) == JUEGO_BOTON_CORRECTO);
+    VERIFICAR(juego_actualizar(&juego, 2u, 6710u) == JUEGO_PREMIO);
     VERIFICAR(juego_aciertos(&juego) == 1u);
     VERIFICAR(juego_iniciar_secuencia(&juego, secuencia, 2u, 7000u));
     VERIFICAR(juego_actualizar(&juego, 2u, 10500u) == JUEGO_BOTON_CORRECTO);
     VERIFICAR(juego_actualizar(&juego, 0u, 10501u) == JUEGO_SIN_EVENTO);
-    VERIFICAR(juego_actualizar(&juego, 0u, 10800u) == JUEGO_ERROR);
+    VERIFICAR(juego_actualizar(&juego, 0u, 11100u) == JUEGO_ERROR);
     VERIFICAR(juego_errores(&juego) == 1u);
     VERIFICAR(juego_iniciar_secuencia(&juego, secuencia, 1u, UINT32_MAX - 1499u));
     VERIFICAR(juego_actualizar(&juego, 2u, 0u) == JUEGO_PREMIO);
     VERIFICAR(juego_iniciar_secuencia(&juego, secuencia, 1u, 100u));
-    VERIFICAR(juego_actualizar(&juego, JUEGO_SIN_BOTON, 1700u) == JUEGO_ERROR);
+    VERIFICAR(juego_actualizar(&juego, 2u, 1700u) == JUEGO_TIEMPO_AGOTADO);
     return 0;
 }
 
@@ -111,6 +112,29 @@ static int probar_filtro_boton_activo_bajo(void)
     VERIFICAR(!filtro_boton_actualizar(&boton, true, 100u));
     VERIFICAR(!filtro_boton_actualizar(&boton, false, 101u));
     VERIFICAR(!filtro_boton_actualizar(&boton, false, 121u));
+    return 0;
+}
+
+static int probar_indicador_juego(void)
+{
+    indicador_juego_t indicador = {0};
+    indicador_juego_iniciar(&indicador, 2u, 1u, 300u, 1000u);
+    VERIFICAR(indicador_juego_canal(&indicador, 1000u) == 2u);
+    VERIFICAR(indicador_juego_canal(&indicador, 1299u) == 2u);
+    VERIFICAR(indicador_juego_canal(&indicador, 1300u) == 1u);
+    VERIFICAR(indicador_juego_canal(&indicador, 1599u) == 1u);
+    VERIFICAR(indicador_juego_canal(&indicador, 1600u) == JUEGO_SIN_BOTON);
+
+    indicador_juego_iniciar(&indicador, 2u, 0u, 500u, 2000u);
+    VERIFICAR(indicador_juego_canal(&indicador, 2299u) == 2u);
+    VERIFICAR(indicador_juego_canal(&indicador, 2300u) == 0u);
+    VERIFICAR(indicador_juego_canal(&indicador, 2799u) == 0u);
+    VERIFICAR(indicador_juego_canal(&indicador, 2800u) == JUEGO_SIN_BOTON);
+
+    indicador_juego_iniciar(&indicador, JUEGO_SIN_BOTON, 0u, 500u, UINT32_MAX - 99u);
+    VERIFICAR(indicador_juego_canal(&indicador, UINT32_MAX - 99u) == 0u);
+    VERIFICAR(indicador_juego_canal(&indicador, 399u) == 0u);
+    VERIFICAR(indicador_juego_canal(&indicador, 400u) == JUEGO_SIN_BOTON);
     return 0;
 }
 
@@ -167,6 +191,7 @@ int main(void)
     VERIFICAR(probar_sensores() == 0);
     VERIFICAR(probar_juego() == 0);
     VERIFICAR(probar_filtro_boton_activo_bajo() == 0);
+    VERIFICAR(probar_indicador_juego() == 0);
     VERIFICAR(probar_configuracion_y_protocolo() == 0);
     puts("todas las pruebas de dominio del firmware pasaron");
     return 0;

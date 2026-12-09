@@ -14,7 +14,7 @@ Todas las masas (`GND`) deben estar unidas. Las entradas del STM32F103RB admiten
 - Para un módulo RGB de cátodo común: conectar el cátodo a GND y cada canal rojo, verde y azul a PC4, PC5 y PC6 respectivamente, con resistencias de 220–330 Ω si el módulo no las incorpora.
 - La secuencia se presenta con colores: rojo corresponde al botón 1, verde al botón 2 y azul al botón 3.
 - Cada color permanece encendido 1500 ms y hay 500 ms de pausa entre colores.
-- Después de un botón correcto, el módulo destella en verde durante 300 ms. El siguiente botón se acepta al terminar esa confirmación y desde allí comienza su tiempo límite. Ante un botón incorrecto o tiempo agotado, destella en rojo durante 500 ms.
+- Durante la etapa de respuesta, cada pulsación muestra primero durante 300 ms el color del botón detectado: rojo para PC0, verde para PC1 y azul para PC2. A continuación, una respuesta correcta muestra verde durante 300 ms y una incorrecta muestra rojo durante 500 ms. El siguiente botón se acepta al terminar ambas indicaciones y desde allí comienza su tiempo límite. Si el tiempo se agota sin pulsar, se muestra directamente rojo durante 500 ms.
 
 ## LED RGB que simula el servomotor
 
