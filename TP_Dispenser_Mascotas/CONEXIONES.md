@@ -44,6 +44,26 @@ Usar la salida analógica `AO`, no la salida digital `DO`. Si un módulo sólo f
 
 Los valores iniciales de calibración están en `Core/Src/app.c`: nivel 500–3500 cuentas y humedad 3500–500 cuentas. Deben ajustarse midiendo cada sensor en sus condiciones seca/vacía y húmeda/llena.
 
+### Mensajes de humedad en STM32CubeIDE
+
+El firmware envía por SWV/ITM el primer estado medido por el HW-390 y luego informa solamente los cambios de estado:
+
+```text
+Humedad: 42% - Estado: BUENO
+Humedad: 68% - Estado: HUMEDO
+```
+
+Para visualizar los mensajes:
+
+1. Abrir `Run > Debug Configurations`, seleccionar la configuración del proyecto y entrar en `Debugger`.
+2. Habilitar `Serial Wire Viewer (SWV)` y establecer `Core Clock` en `64 MHz`.
+3. Iniciar la sesión de depuración.
+4. Abrir `Window > Show View > SWV > SWV ITM Data Console`.
+5. En la configuración de esa vista habilitar `ITM Port 0`.
+6. Presionar el botón rojo `Start/Stop Trace` de la vista y luego reanudar el programa.
+
+La salida SWV no utiliza USART2 y por lo tanto no interfiere con el HM-10. El umbral actual considera `BUENO` hasta 60 % inclusive y `HUMEDO` por encima de 60 %.
+
 ## Bluetooth HM-10
 
 | HM-10 | STM32 Nucleo-F103RB |

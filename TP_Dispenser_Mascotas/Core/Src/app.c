@@ -1,10 +1,12 @@
 #include "app.h"
 #include "comunicacion_bluetooth.h"
 #include "configuracion_flash.h"
+#include "depuracion_humedad.h"
 #include "dispensador.h"
 #include "filtro_boton.h"
 #include "indicador_juego.h"
 #include "juego.h"
+#include "monitor_humedad.h"
 #include "protocolo.h"
 #include "sensores.h"
 
@@ -27,6 +29,7 @@ static bool adc_pendiente;
 static uint8_t canal_adc;
 static uint32_t inicio_adc_ms;
 static indicador_juego_t indicador;
+static monitor_humedad_t monitor_humedad;
 static const uint16_t pines_botones[JUEGO_CANTIDAD_CANALES] = {
     JUEGO_BOTON_1_Pin, JUEGO_BOTON_2_Pin, JUEGO_BOTON_3_Pin
 };
@@ -72,8 +75,19 @@ static void actualizar_adc(uint32_t ahora_ms)
     if (adc_pendiente) {
         if ((ADC1->SR & ADC_SR_EOC) != 0u) {
             uint16_t valor = (uint16_t)ADC1->DR;
-            if (canal_adc == 0u) lecturas.nivel_crudo = valor;
-            else lecturas.humedad_cruda = valor;
+            if (canal_adc == 0u) {
+                lecturas.nivel_crudo = valor;
+            } else {
+                uint8_t humedad_pct;
+                bool estado_bueno;
+                lecturas.humedad_cruda = valor;
+                humedad_pct = app_humedad_porcentaje();
+                estado_bueno = sensores_alimento_en_buen_estado(humedad_pct);
+                if (monitor_humedad_necesita_informe(&monitor_humedad, estado_bueno)) {
+                    depuracion_humedad_solicitar(humedad_pct, estado_bueno);
+                    monitor_humedad_confirmar_informe(&monitor_humedad, estado_bueno);
+                }
+            }
             canal_adc ^= 1u;
             adc_pendiente = false;
             ultimo_sensor_ms = ahora_ms;
@@ -116,6 +130,7 @@ void app_actualizar(uint32_t ahora_ms)
     uint8_t canal_visible;
 
     actualizar_bluetooth();
+    depuracion_humedad_actualizar();
     for (i=0u; i<JUEGO_CANTIDAD_CANALES; i++) {
         bool crudo = HAL_GPIO_ReadPin(GPIOC, pines_botones[i]) == GPIO_PIN_RESET;
         if (filtro_boton_actualizar(&filtros_botones[i], crudo, ahora_ms)) presionado = i;

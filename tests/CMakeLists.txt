@@ -10,6 +10,7 @@ add_executable(pruebas_firmware
 target_sources(pruebas_firmware PRIVATE ../TP_Dispenser_Mascotas/Core/Src/filtro_boton.c)
 target_sources(pruebas_firmware PRIVATE ../TP_Dispenser_Mascotas/Core/Src/configuracion.c ../TP_Dispenser_Mascotas/Core/Src/almacenamiento_configuracion.c ../TP_Dispenser_Mascotas/Core/Src/protocolo.c)
 target_sources(pruebas_firmware PRIVATE ../TP_Dispenser_Mascotas/Core/Src/indicador_juego.c)
+target_sources(pruebas_firmware PRIVATE ../TP_Dispenser_Mascotas/Core/Src/monitor_humedad.c)
 target_include_directories(pruebas_firmware PRIVATE ../TP_Dispenser_Mascotas/Core/Inc)
 target_compile_features(pruebas_firmware PRIVATE c_std_11)
 if(MSVC)

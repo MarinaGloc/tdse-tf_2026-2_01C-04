@@ -4,6 +4,7 @@
 #include "filtro_boton.h"
 #include "indicador_juego.h"
 #include "juego.h"
+#include "monitor_humedad.h"
 #include "protocolo.h"
 #include "sensores.h"
 
@@ -66,6 +67,20 @@ static int probar_sensores(void)
     VERIFICAR(sensores_alimento_en_buen_estado(59u));
     VERIFICAR(sensores_alimento_en_buen_estado(60u));
     VERIFICAR(!sensores_alimento_en_buen_estado(61u));
+    return 0;
+}
+
+static int probar_monitor_humedad(void)
+{
+    monitor_humedad_t monitor = {0};
+    VERIFICAR(monitor_humedad_necesita_informe(&monitor, true));
+    VERIFICAR(monitor_humedad_necesita_informe(&monitor, true));
+    monitor_humedad_confirmar_informe(&monitor, true);
+    VERIFICAR(!monitor_humedad_necesita_informe(&monitor, true));
+    VERIFICAR(monitor_humedad_necesita_informe(&monitor, false));
+    monitor_humedad_confirmar_informe(&monitor, false);
+    VERIFICAR(!monitor_humedad_necesita_informe(&monitor, false));
+    VERIFICAR(monitor_humedad_necesita_informe(&monitor, true));
     return 0;
 }
 
@@ -193,6 +208,7 @@ int main(void)
 {
     VERIFICAR(probar_dispensador() == 0);
     VERIFICAR(probar_sensores() == 0);
+    VERIFICAR(probar_monitor_humedad() == 0);
     VERIFICAR(probar_juego() == 0);
     VERIFICAR(probar_filtro_boton_activo_bajo() == 0);
     VERIFICAR(probar_indicador_juego() == 0);
