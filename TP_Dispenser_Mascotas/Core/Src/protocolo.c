@@ -1,3 +1,9 @@
+/* protocolo.c
+- Interprete de comandos de texto recibidos por Bluetooth desde la aplicacion movil.
+- Permite consultar configuracion, estadisticas y sensores, modificar parametros y guardar en Flash.
+    (Esto aun queda por ser testeado)
+*/
+
 #include "protocolo.h"
 
 #include <stdio.h>

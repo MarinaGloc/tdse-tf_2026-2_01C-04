@@ -1,3 +1,8 @@
+/* indicador_juego.c
+- Controla la visualizacion temporal en los LEDs del juego tras una pulsacion del usuario.
+- Muestra primero el canal presionado y luego, si corresponde, el LED de resultado (acierto o error).
+*/
+
 #include "indicador_juego.h"
 
 void indicador_juego_iniciar(indicador_juego_t *indicador, uint8_t canal_pulsado,

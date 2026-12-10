@@ -1,3 +1,9 @@
+/* comunicacion_bluetooth.c
+- Capa de recepcion y envio de lineas de texto por UART hacia el modulo Bluetooth.
+- Acumula bytes sin bloquear hasta detectar fin de linea (\r o \n) y descarta tramas demasiado largas.
+(Esto aun no fue testeado)
+*/
+
 #include "comunicacion_bluetooth.h"
 
 #include <string.h>

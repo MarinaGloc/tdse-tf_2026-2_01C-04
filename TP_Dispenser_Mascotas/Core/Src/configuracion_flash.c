@@ -1,3 +1,8 @@
+/* configuracion_flash.c
+- Guarda y carga la configuracion en la memoria Flash del microcontrolador.
+- Permite que los ajustes no se pierdan al apagar o reiniciar el equipo.
+*/
+
 #include "configuracion_flash.h"
 #include "almacenamiento_configuracion.h"
 #include "main.h"

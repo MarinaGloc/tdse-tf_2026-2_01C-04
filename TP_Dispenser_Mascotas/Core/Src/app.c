@@ -1,3 +1,8 @@
+/* app.c
+- Coordinador principal de la aplicacion del dispensador de mascotas.
+- Integra lectura no bloqueante de sensores ADC, filtrado de botones, logica del juego, control del dispensador y comandos Bluetooth.
+*/
+
 #include "app.h"
 #include "comunicacion_bluetooth.h"
 #include "configuracion_flash.h"

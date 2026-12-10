@@ -1,3 +1,8 @@
+/* almacenamiento_configuracion.c
+- Convierte la configuracion a bytes para guardarla en Flash y la vuelve a leer al iniciar.
+- Verifica que los datos guardados no esten dañados antes de usarlos.
+*/
+
 #include "almacenamiento_configuracion.h"
 
 #include <string.h>

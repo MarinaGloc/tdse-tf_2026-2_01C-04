@@ -1,3 +1,8 @@
+/* monitor_humedad.c
+- Controla el envio de notificaciones por cambio de estado en la humedad del alimento.
+- Evita repetir avisos si la condicion del alimento (bueno o humedo) no cambio respecto al ultimo informe.
+*/
+
 #include "monitor_humedad.h"
 
 bool monitor_humedad_necesita_informe(const monitor_humedad_t *monitor, bool estado_bueno)

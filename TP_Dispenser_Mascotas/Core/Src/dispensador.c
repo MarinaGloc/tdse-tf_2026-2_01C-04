@@ -1,3 +1,8 @@
+/* dispensador.c
+- Control de entrega de raciones y protecciones del dispensador de alimento.
+- Administra el tiempo de accionamiento, el cupo maximo de porciones por ventana horaria y el bloqueo por humedad.
+*/
+
 #include "dispensador.h"
 
 static bool transcurrio(uint32_t ahora, uint32_t desde, uint32_t duracion)

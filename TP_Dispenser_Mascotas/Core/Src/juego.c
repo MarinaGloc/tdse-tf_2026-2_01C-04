@@ -1,3 +1,8 @@
+/* juego.c  
+ * Juego estilo Simon dice para el dispensador de mascotas.
+ * Pasa por una secuencia de botones y espera que el usuario los presione en el mismo orden.
+*/
+
 #include "juego.h"
 
 #include <string.h>
@@ -8,8 +13,7 @@ static void avanzar_presentacion(juego_t *juego, uint32_t ahora_ms)
 {
     uint32_t duracion_ms;
     if ((juego == 0) || (juego->estado != JUEGO_PRESENTANDO)) return;
-    duracion_ms = ((uint32_t)juego->longitud_secuencia - 1u) * PASO_PRESENTACION_MS +
-                  JUEGO_LED_ENCENDIDO_MS;
+    duracion_ms = ((uint32_t)juego->longitud_secuencia - 1u) * PASO_PRESENTACION_MS + JUEGO_LED_ENCENDIDO_MS; // Duración total de la presentación de la secuencia
     if ((uint32_t)(ahora_ms - juego->inicio_estado_ms) >= duracion_ms) {
         juego->estado = JUEGO_ESPERANDO_ENTRADA;
         juego->inicio_respuesta_ms = juego->inicio_estado_ms + duracion_ms;
@@ -40,6 +44,18 @@ bool juego_iniciar_secuencia(juego_t *juego, const uint8_t *secuencia, uint8_t l
 
 resultado_juego_t juego_actualizar(juego_t *juego, uint8_t boton_presionado, uint32_t ahora_ms)
 {
+    /**
+     *          Evento resultante para que el modulo superior (app) actue:
+     *         - JUEGO_SIN_EVENTO:      Mantener estado actual.
+     *         - JUEGO_BOTON_CORRECTO:  Paso intermedio acertado; dar feedback visual/sonoro
+     *                                  breve antes de esperar el siguiente boton.
+     *         - JUEGO_PREMIO:          Secuencia completa acertada; activar dispensador
+     *                                  de alimento y actualizar estadisticas/LEDs.
+     *         - JUEGO_ERROR:           Se presiono un boton incorrecto; abortar partida,
+     *                                  indicar fallo y contabilizar error.
+     *         - JUEGO_TIEMPO_AGOTADO:  Vencio el tiempo limite de respuesta; abortar
+     *                                  partida, indicar fallo y contabilizar error.
+     */
     if (juego == 0) return JUEGO_SIN_EVENTO;
     avanzar_presentacion(juego, ahora_ms);
     if (juego->estado == JUEGO_CONFIRMACION_CORRECTA) {

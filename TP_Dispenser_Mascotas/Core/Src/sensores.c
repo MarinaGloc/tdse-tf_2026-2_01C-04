@@ -1,3 +1,8 @@
+/* sensores.c
+- Procesamiento de lecturas analogicas de los sensores de nivel y humedad del alimento.
+- Convierte valores crudos del ADC a porcentajes segun calibracion y evalua si la humedad es segura.
+*/
+
 #include "sensores.h"
 
 uint8_t sensor_porcentaje(uint16_t valor_crudo, calibracion_sensor_t calibracion)
@@ -15,10 +20,10 @@ uint8_t sensor_porcentaje(uint16_t valor_crudo, calibracion_sensor_t calibracion
                      (uint32_t)(calibracion.seco - calibracion.humedo));
 }
 
-void sensores_establecer_crudos(lecturas_sensores_t *lecturas, uint16_t nivel_crudo, uint16_t humedad_cruda)
+void sensores_establecer_adc(lecturas_sensores_t *lecturas, uint16_t nivel_adc, uint16_t humedad_adc)
 {
-    lecturas->nivel_crudo = nivel_crudo;
-    lecturas->humedad_cruda = humedad_cruda;
+    lecturas->nivel_adc = nivel_adc;
+    lecturas->humedad_adc = humedad_adc;
 }
 
 bool sensores_alimento_en_buen_estado(uint8_t humedad_pct)

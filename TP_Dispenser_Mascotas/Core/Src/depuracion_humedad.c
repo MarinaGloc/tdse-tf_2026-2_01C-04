@@ -1,3 +1,8 @@
+/* depuracion_humedad.c
+- Envio no bloqueante de mensajes de diagnostico sobre humedad.
+- Transmite el mensaje caracter por caracter en cada ciclo sin frenar la ejecucion principal.
+*/
+
 #include "depuracion_humedad.h"
 
 #include "main.h"
