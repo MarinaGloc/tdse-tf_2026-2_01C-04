@@ -47,8 +47,8 @@ El sistema se basa en la placa de desarrollo STM32 y diversos periféricos para 
 - **Actuador:** 1 servomotor (controlado por PWM).
 - **Módulo de comunicación remota:** Módulo Bluetooth HM-10 (UART).
 - **Sensores Analógicos:**
-  - 1 sensor de distancia.
-  - 1 sensor de humedad.
+  - 1 sensor de distancia (sensor ultrasónico HC-SR04).
+  - 1 sensor de humedad (HW-390).
 
 ---
 
